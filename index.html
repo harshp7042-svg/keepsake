@@ -1,0 +1,1687 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<style>
+  svg {
+    max-width: 100%;
+    height: auto;
+  }
+  header svg,
+  .search-bar svg,
+  input ~ svg,
+  button svg {
+    width: 18px !important;
+    height: 18px !important;
+    min-width: 18px !important;
+    flex-shrink: 0 !important;
+  }
+</style>
+<link rel="manifest" href="manifest.json">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Keepsake</title>
+
+  <!-- PWA & Mobile App Meta Tags -->
+  <meta name="theme-color" content="#f59e0b" id="theme-color-meta" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Keepsake" />
+  <meta name="description" content="Keepsake - A fast, offline-first notes and checklists app inspired by Google Keep." />
+
+  <!-- Embedded Data-URL Manifest for Instant PWA / PWABuilder Readiness -->
+  <link rel="manifest" href='data:application/manifest+json,{
+    "name": "Keepsake Notes",
+    "short_name": "Keepsake",
+    "description": "Fast, sleek, offline-first notes and checklists",
+    "start_url": ".",
+    "display": "standalone",
+    "background_color": "#ffffff",
+    "theme_color": "#f59e0b",
+    "orientation": "portrait-primary",
+    "icons": [
+      {
+        "src": "data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 192 192%27%3E%3Crect width=%27192%27 height=%27192%27 rx=%2742%27 fill=%27%23f59e0b%27/%3E%3Cpath d=%27M62 48h68a14 14 0 0 1 14 14v56l-28 28H62a14 14 0 0 1-14-14V62a14 14 0 0 1 14-14z%27 fill=%27white%27/%3E%3Cpath d=%27M116 146v-20a8 8 0 0 1 8-8h20z%27 fill=%27%23fde68a%27/%3E%3Crect x=%2766%27 y=%2772%27 width=%2760%27 height=%278%27 rx=%274%27 fill=%27%23f59e0b%27/%3E%3Crect x=%2766%27 y=%2792%27 width=%2744%27 height=%278%27 rx=%274%27 fill=%27%23fbbf24%27/%3E%3C/svg%3E",
+        "sizes": "192x192",
+        "type": "image/svg+xml"
+      },
+      {
+        "src": "data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 512 512%27%3E%3Crect width=%27512%27 height=%27512%27 rx=%27112%27 fill=%27%23f59e0b%27/%3E%3Cpath d=%27M165 128h182a37 37 0 0 1 37 37v149l-75 75H165a37 37 0 0 1-37-37V165a37 37 0 0 1 37-37z%27 fill=%27white%27/%3E%3Cpath d=%27M309 389v-53a21 21 0 0 1 21-21h54z%27 fill=%27%23fde68a%27/%3E%3Crect x=%27176%27 y=%27192%27 width=%27160%27 height=%2722%27 rx=%2711%27 fill=%27%23f59e0b%27/%3E%3Crect x=%27176%27 y=%27245%27 width=%27118%27 height=%2722%27 rx=%2711%27 fill=%27%23fbbf24%27/%3E%3C/svg%3E",
+        "sizes": "512x512",
+        "type": "image/svg+xml"
+      }
+    ]
+  }' />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          boxShadow: {
+            'note': '0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04)',
+            'note-hover': '0 4px 12px rgba(0,0,0,0.12), 0 2px 4px rgba(0,0,0,0.06)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Smooth Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(156, 163, 175, 0.4);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(156, 163, 175, 0.65);
+    }
+
+    /* Hide scrollbar for horizontal label strip */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Note Card Entrance Animation */
+    @keyframes noteFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .note-card {
+      animation: noteFadeIn 0.2s ease-out forwards;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Masonry Columns for Grid View */
+    .masonry-grid {
+      column-count: 1;
+      column-gap: 0.75rem;
+    }
+    @media (min-width: 480px) {
+      .masonry-grid {
+        column-count: 2;
+      }
+    }
+    @media (min-width: 900px) {
+      .masonry-grid {
+        column-count: 3;
+        column-gap: 1rem;
+      }
+    }
+    @media (min-width: 1280px) {
+      .masonry-grid {
+        column-count: 4;
+      }
+    }
+
+    /* Toast Animation */
+    @keyframes toastSlideUp {
+      from {
+        opacity: 0;
+        transform: translate(-50%, 16px);
+      }
+      to {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+    }
+    .toast-animate {
+      animation: toastSlideUp 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-[#202124] dark:text-[#e8eaed] font-sans min-h-screen transition-colors duration-200 selection:bg-amber-200 dark:selection:bg-amber-700/60">
+
+  <!-- Sidebar Overlay (Mobile) -->
+  <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-black/40 z-40 hidden transition-opacity"></div>
+
+  <!-- Slide-out Navigation Drawer -->
+  <aside id="sidebar" class="fixed top-0 left-0 h-full w-72 bg-white dark:bg-[#202124] border-r border-slate-200 dark:border-slate-700/70 z-50 transform -translate-x-full transition-transform duration-250 ease-out flex flex-col shadow-xl">
+    <!-- Sidebar Header -->
+    <div class="flex items-center justify-between px-5 h-16 border-b border-slate-100 dark:border-slate-700/50">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-amber-500 flex items-center justify-center shadow-sm">
+          <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h4m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+        </div>
+        <span class="text-lg font-bold tracking-tight text-slate-900 dark:text-white">Keepsake</span>
+      </div>
+      <button onclick="toggleSidebar(false)" aria-label="Close menu" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-700/60 transition-colors">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Navigation Links -->
+    <nav class="flex-1 overflow-y-auto py-3 px-2 space-y-1">
+      <button data-nav="notes" onclick="setView('notes')" class="nav-btn w-full flex items-center gap-4 px-4 py-3 rounded-r-full text-sm font-medium transition-colors">
+        <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+        </svg>
+        <span>Notes</span>
+        <span id="count-notes" class="ml-auto text-xs font-semibold opacity-70">0</span>
+      </button>
+
+      <button data-nav="archive" onclick="setView('archive')" class="nav-btn w-full flex items-center gap-4 px-4 py-3 rounded-r-full text-sm font-medium transition-colors">
+        <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+        </svg>
+        <span>Archive</span>
+        <span id="count-archive" class="ml-auto text-xs font-semibold opacity-70">0</span>
+      </button>
+
+      <button data-nav="trash" onclick="setView('trash')" class="nav-btn w-full flex items-center gap-4 px-4 py-3 rounded-r-full text-sm font-medium transition-colors">
+        <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+        </svg>
+        <span>Trash</span>
+        <span id="count-trash" class="ml-auto text-xs font-semibold opacity-70">0</span>
+      </button>
+
+      <!-- Labels Section in Sidebar -->
+      <div class="pt-4 mt-4 border-t border-slate-100 dark:border-slate-700/60">
+        <div class="flex items-center justify-between px-4 mb-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Labels</span>
+          <button onclick="openLabelManager()" class="text-xs font-medium text-amber-600 dark:text-amber-400 hover:underline">Edit</button>
+        </div>
+        <div id="sidebar-labels" class="space-y-0.5"></div>
+      </div>
+    </nav>
+
+    <!-- Backup & Restore Footer -->
+    <div class="p-3 border-t border-slate-100 dark:border-slate-700/60 space-y-2">
+      <button onclick="exportData()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-semibold transition-colors">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+        </svg>
+        <span>Export Backup (JSON)</span>
+      </button>
+
+      <label class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold cursor-pointer transition-colors">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+        </svg>
+        <span>Import Backup</span>
+        <input type="file" accept=".json,application/json" onchange="importData(event)" class="hidden" />
+      </label>
+    </div>
+  </aside>
+
+  <!-- Sticky Top App Bar -->
+  <header class="sticky top-0 z-30 bg-white/95 dark:bg-[#202124]/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-700/60">
+    <div class="max-w-7xl mx-auto px-2 sm:px-4 h-16 flex items-center gap-2 sm:gap-3">
+      <!-- Hamburger Menu -->
+      <button onclick="toggleSidebar(true)" aria-label="Open menu" class="p-2.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-700/60 transition-colors shrink-0">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+
+      <!-- App Brand (Hidden on very narrow screens when searching) -->
+      <div class="hidden sm:flex items-center gap-2 shrink-0 pr-2">
+        <div class="w-8 h-8 rounded-xl bg-amber-500 flex items-center justify-center shadow-sm">
+          <svg class="w-4.5 h-4.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h4m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+        </div>
+        <span id="header-title" class="text-lg font-bold tracking-tight text-slate-900 dark:text-white">Keepsake</span>
+      </div>
+
+      <!-- Real-Time Search Bar -->
+      <div class="flex-1 max-w-2xl mx-auto relative">
+        <svg class="w-4.5 h-4.5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+        <input
+          id="search-input"
+          type="text"
+          placeholder="Search notes..."
+          oninput="handleSearch(this.value)"
+          class="w-full h-10 sm:h-11 pl-10 pr-9 rounded-full bg-slate-100 dark:bg-[#2d2e30] border border-transparent focus:border-amber-400 dark:focus:border-amber-500/70 focus:bg-white dark:focus:bg-[#303134] focus:shadow-sm outline-none text-sm transition-all placeholder:text-slate-400"
+        />
+        <button id="clear-search-btn" onclick="clearSearch()" aria-label="Clear search" class="hidden p-1.5 rounded-full hover:bg-slate-200 dark:hover:bg-slate-600 absolute right-2 top-1/2 -translate-y-1/2">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Right Action Buttons -->
+      <div class="flex items-center gap-0.5 sm:gap-1 shrink-0">
+        <!-- Grid / List Layout Toggle -->
+        <button id="layout-toggle-btn" onclick="toggleLayout()" title="Toggle Grid / List view" aria-label="Toggle layout" class="p-2.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-700/60 transition-colors">
+          <svg id="layout-icon-list" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+          <svg id="layout-icon-grid" class="w-5 h-5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zM14 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z" />
+          </svg>
+        </button>
+
+        <!-- Dark / Light Mode Toggle -->
+        <button id="theme-toggle-btn" onclick="toggleTheme()" title="Toggle Dark Mode" aria-label="Toggle theme" class="p-2.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-700/60 transition-colors">
+          <svg id="theme-icon-moon" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+          <svg id="theme-icon-sun" class="w-5 h-5 hidden text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Horizontal Labels Filter Bar -->
+    <div id="labels-filter-bar" class="max-w-7xl mx-auto px-3 sm:px-4 pb-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar"></div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-5 pb-28">
+
+    <!-- Quick Note Composer (Shown in Notes View) -->
+    <section id="composer-section" class="max-w-xl mx-auto mb-8">
+      <div id="composer-card" class="rounded-2xl border border-slate-200 dark:border-slate-700/80 shadow-note hover:shadow-note-hover transition-all duration-200 overflow-hidden bg-white dark:bg-[#2d2e30]">
+        <!-- Collapsed View -->
+        <div id="composer-collapsed" class="flex items-center px-4 py-3 gap-2">
+          <button onclick="expandComposer(false)" class="flex-1 text-left text-sm font-medium text-slate-500 dark:text-slate-400 py-0.5">
+            Take a note...
+          </button>
+          <button onclick="expandComposer(true)" title="New checklist" aria-label="New checklist" class="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-600/50 text-slate-500 dark:text-slate-300 transition-colors">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Expanded View -->
+        <div id="composer-expanded" class="hidden flex-col">
+          <div class="flex items-center px-4 pt-3 pb-1 gap-2">
+            <input
+              id="composer-title"
+              type="text"
+              placeholder="Title"
+              class="flex-1 bg-transparent outline-none text-base font-semibold placeholder:text-slate-400 dark:placeholder:text-slate-500"
+            />
+            <button id="composer-pin-btn" onclick="toggleComposerPin()" title="Pin note" class="p-2 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Regular Text Content -->
+          <textarea
+            id="composer-body"
+            rows="3"
+            placeholder="Take a note..."
+            class="w-full px-4 py-2 bg-transparent outline-none text-sm resize-none placeholder:text-slate-400 dark:placeholder:text-slate-500 leading-relaxed"
+          ></textarea>
+
+          <!-- Checklist Mode Editor -->
+          <div id="composer-checklist" class="hidden px-4 py-2 space-y-2">
+            <div id="composer-checklist-items" class="space-y-1.5"></div>
+            <div class="flex items-center gap-2 pt-1">
+              <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+              <input
+                id="composer-new-item"
+                type="text"
+                placeholder="List item (press Enter)"
+                onkeydown="if(event.key==='Enter'){event.preventDefault();addComposerChecklistItem();}"
+                class="flex-1 bg-transparent outline-none text-sm placeholder:text-slate-400"
+              />
+              <button onclick="addComposerChecklistItem()" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-black/5 hover:bg-black/10 dark:bg-white/10 dark:hover:bg-white/20">Add</button>
+            </div>
+          </div>
+
+          <!-- Composer Selected Labels Chips -->
+          <div id="composer-labels-chips" class="px-4 pb-2 flex flex-wrap gap-1.5"></div>
+
+          <!-- Composer Toolbar -->
+          <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-t border-black/5 dark:border-white/10">
+            <div class="flex items-center gap-1 flex-wrap">
+              <!-- Color Picker Dots -->
+              <div id="composer-colors" class="flex items-center gap-1"></div>
+
+              <!-- Checklist Toggle -->
+              <button onclick="toggleComposerChecklistMode()" id="composer-checklist-toggle" title="Toggle checklist" class="p-2 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors">
+                <svg class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                </svg>
+              </button>
+
+              <!-- Label Selector Button -->
+              <div class="relative">
+                <button onclick="toggleComposerLabelMenu()" title="Add label" class="p-2 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors">
+                  <svg class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+                  </svg>
+                </button>
+                <div id="composer-label-menu" class="hidden absolute bottom-10 left-0 w-44 bg-white dark:bg-[#2d2e30] border border-slate-200 dark:border-slate-700 rounded-xl shadow-lg p-2 z-20 space-y-1"></div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 ml-auto">
+              <button onclick="resetComposer()" class="px-3 py-1.5 rounded-lg text-xs font-semibold hover:bg-black/5 dark:hover:bg-white/10 transition-colors">Close</button>
+              <button onclick="saveComposerNote()" class="px-4 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold shadow-sm transition-colors">Save</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- View Banner (for Trash / Archive) -->
+    <div id="view-banner" class="hidden max-w-2xl mx-auto mb-6 px-4 py-3 rounded-2xl bg-slate-100 dark:bg-[#2d2e30] border border-slate-200 dark:border-slate-700/70 flex items-center justify-between gap-3 text-sm">
+      <span id="view-banner-text" class="text-slate-600 dark:text-slate-300"></span>
+      <button id="empty-trash-btn" onclick="emptyTrash()" class="hidden px-3 py-1.5 rounded-lg bg-red-500 hover:bg-red-600 text-white text-xs font-semibold shrink-0 transition-colors">
+        Empty Trash
+      </button>
+    </div>
+
+    <!-- Pinned Notes Section -->
+    <section id="pinned-section" class="hidden mb-8">
+      <h2 class="text-[11px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-3 px-1">Pinned</h2>
+      <div id="pinned-container" class="masonry-grid"></div>
+    </section>
+
+    <!-- Others / Main Notes Section -->
+    <section id="others-section">
+      <h2 id="others-heading" class="hidden text-[11px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-3 px-1">Others</h2>
+      <div id="notes-container" class="masonry-grid"></div>
+    </section>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="hidden flex-col items-center justify-center py-20 text-center">
+      <div class="w-16 h-16 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center mb-4 text-slate-300 dark:text-slate-600">
+        <svg class="w-9 h-9" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+        </svg>
+      </div>
+      <p id="empty-state-text" class="text-base font-medium text-slate-500 dark:text-slate-400">No notes here yet</p>
+      <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">Tap + to capture a thought or checklist</p>
+    </div>
+  </main>
+
+  <!-- Mobile-Friendly Floating Action Button (FAB) -->
+  <button
+    id="fab-btn"
+    onclick="openNewNoteModal()"
+    aria-label="Create new note"
+    class="fixed bottom-6 right-5 z-30 w-14 h-14 rounded-2xl bg-amber-500 hover:bg-amber-600 active:scale-95 text-white shadow-lg hover:shadow-xl flex items-center justify-center transition-all"
+  >
+    <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+    </svg>
+  </button>
+
+  <!-- Edit / Create Note Modal -->
+  <div id="edit-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-black/50 backdrop-blur-[2px]">
+    <div id="edit-modal-card" class="w-full max-w-lg max-h-[90vh] rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl flex flex-col overflow-hidden bg-white dark:bg-[#2d2e30]">
+      <!-- Modal Header -->
+      <div class="flex items-center px-4 pt-3.5 pb-1 gap-2">
+        <input
+          id="edit-title"
+          type="text"
+          placeholder="Title"
+          class="flex-1 bg-transparent outline-none text-lg font-semibold placeholder:text-slate-400"
+        />
+        <button id="edit-pin-btn" onclick="toggleEditPin()" title="Pin note" class="p-2 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Scrollable Content -->
+      <div class="flex-1 overflow-y-auto px-4 py-2 space-y-3">
+        <!-- Textarea Body -->
+        <textarea
+          id="edit-body"
+          rows="6"
+          placeholder="Take a note..."
+          class="w-full bg-transparent outline-none text-sm leading-relaxed resize-none placeholder:text-slate-400"
+        ></textarea>
+
+        <!-- Checklist Body -->
+        <div id="edit-checklist" class="hidden space-y-2">
+          <div id="edit-checklist-active" class="space-y-1.5"></div>
+
+          <!-- Add new item -->
+          <div class="flex items-center gap-2 pt-1 border-t border-black/5 dark:border-white/10">
+            <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <input
+              id="edit-new-item"
+              type="text"
+              placeholder="Add item..."
+              onkeydown="if(event.key==='Enter'){event.preventDefault();addEditChecklistItem();}"
+              class="flex-1 bg-transparent outline-none text-sm placeholder:text-slate-400"
+            />
+            <button onclick="addEditChecklistItem()" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-black/5 hover:bg-black/10 dark:bg-white/10">Add</button>
+          </div>
+
+          <!-- Completed items section -->
+          <div id="edit-checklist-done-wrap" class="hidden pt-2 border-t border-black/5 dark:border-white/10">
+            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">Completed</p>
+            <div id="edit-checklist-done" class="space-y-1.5"></div>
+          </div>
+        </div>
+
+        <!-- Assigned Labels Chips -->
+        <div id="edit-labels-chips" class="flex flex-wrap gap-1.5"></div>
+
+        <!-- Timestamp -->
+        <p id="edit-timestamp" class="text-[11px] text-slate-400 dark:text-slate-500 pt-1"></p>
+      </div>
+
+      <!-- Modal Footer Toolbar -->
+      <div class="px-3 py-2.5 border-t border-black/5 dark:border-white/10 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-1 flex-wrap">
+          <div id="edit-colors" class="flex items-center gap-1"></div>
+
+          <button onclick="toggleEditChecklistMode()" title="Toggle checklist" class="p-2 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors">
+            <svg class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+            </svg>
+          </button>
+
+          <div class="relative">
+            <button onclick="toggleEditLabelMenu()" title="Labels" class="p-2 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors">
+              <svg class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+              </svg>
+            </button>
+            <div id="edit-label-menu" class="hidden absolute bottom-10 left-0 w-44 bg-white dark:bg-[#2d2e30] border border-slate-200 dark:border-slate-700 rounded-xl shadow-lg p-2 z-30 space-y-1"></div>
+          </div>
+
+          <button id="edit-archive-btn" onclick="archiveFromEdit()" title="Archive" class="p-2 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors">
+            <svg class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+            </svg>
+          </button>
+
+          <button id="edit-trash-btn" onclick="trashFromEdit()" title="Move to trash" class="p-2 rounded-full hover:bg-red-500/10 text-red-500 transition-colors">
+            <svg class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+          </button>
+        </div>
+
+        <button onclick="saveAndCloseEditModal()" class="px-5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold shadow-sm transition-colors ml-auto">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Label Manager Modal -->
+  <div id="label-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/50 backdrop-blur-[2px]">
+    <div class="w-full max-w-sm bg-white dark:bg-[#2d2e30] rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-700/60 flex items-center justify-between">
+        <h3 class="text-sm font-bold">Edit Labels</h3>
+        <button onclick="closeLabelManager()" class="p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-700">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div class="flex items-center gap-2">
+          <input
+            id="new-label-input"
+            type="text"
+            placeholder="Create new label..."
+            onkeydown="if(event.key==='Enter'){event.preventDefault();createNewLabel();}"
+            class="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 outline-none text-sm focus:ring-2 focus:ring-amber-400"
+          />
+          <button onclick="createNewLabel()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold">Add</button>
+        </div>
+        <div id="label-manager-list" class="max-h-60 overflow-y-auto space-y-1.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] hidden px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-semibold shadow-xl toast-animate"></div>
+
+  <script>
+    // =========================================================
+    // COLOR PALETTE (Light & Dark Mode Safe Tokens)
+    // =========================================================
+    const NOTE_COLORS = [
+      { id: 'default', name: 'Default', light: 'bg-white',        dark: 'dark:bg-[#2d2e30]', border: 'border-slate-200 dark:border-slate-700', dot: '#ffffff' },
+      { id: 'coral',   name: 'Coral',   light: 'bg-rose-100',     dark: 'dark:bg-[#5c2b29]', border: 'border-rose-200 dark:border-rose-900/60', dot: '#f28b82' },
+      { id: 'peach',   name: 'Orange',  light: 'bg-orange-100',   dark: 'dark:bg-[#614a19]', border: 'border-orange-200 dark:border-orange-900/60', dot: '#fbbc04' },
+      { id: 'yellow',  name: 'Yellow',  light: 'bg-amber-100',    dark: 'dark:bg-[#5c5123]', border: 'border-amber-200 dark:border-amber-900/60', dot: '#fff475' },
+      { id: 'green',   name: 'Green',   light: 'bg-emerald-100',  dark: 'dark:bg-[#345920]', border: 'border-emerald-200 dark:border-emerald-900/60', dot: '#ccff90' },
+      { id: 'teal',    name: 'Teal',    light: 'bg-teal-100',     dark: 'dark:bg-[#16504b]', border: 'border-teal-200 dark:border-teal-900/60', dot: '#a7ffeb' },
+      { id: 'blue',    name: 'Blue',    light: 'bg-sky-100',      dark: 'dark:bg-[#2d555e]', border: 'border-sky-200 dark:border-sky-900/60', dot: '#cbf0f8' },
+      { id: 'purple',  name: 'Purple',  light: 'bg-purple-100',   dark: 'dark:bg-[#42275e]', border: 'border-purple-200 dark:border-purple-900/60', dot: '#d7aefb' },
+      { id: 'pink',    name: 'Pink',    light: 'bg-pink-100',     dark: 'dark:bg-[#5b2245]', border: 'border-pink-200 dark:border-pink-900/60', dot: '#fdcfe8' }
+    ];
+
+    const STORAGE_KEYS = {
+      NOTES: 'keepsake_notes_v1',
+      LABELS: 'keepsake_labels_v1',
+      THEME: 'keepsake_theme_v1',
+      LAYOUT: 'keepsake_layout_v1'
+    };
+
+    // =========================================================
+    // STATE
+    // =========================================================
+    let notes = [];
+    let labels = ['Personal', 'Work', 'Ideas'];
+    let currentView = 'notes'; // 'notes' | 'archive' | 'trash'
+    let activeLabel = 'All';
+    let searchQuery = '';
+    let layoutMode = 'grid'; // 'grid' | 'list'
+
+    // Composer State
+    let composerState = {
+      isChecklist: false,
+      color: 'default',
+      pinned: false,
+      labels: [],
+      items: []
+    };
+
+    // Edit Modal State
+    let editState = {
+      id: null,
+      isNew: false,
+      isChecklist: false,
+      color: 'default',
+      pinned: false,
+      labels: [],
+      items: [],
+      archived: false,
+      trashed: false
+    };
+
+    // =========================================================
+    // INITIALIZATION
+    // =========================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      applyTheme(localStorage.getItem(STORAGE_KEYS.THEME) || 'light');
+      applyLayout(localStorage.getItem(STORAGE_KEYS.LAYOUT) || 'grid');
+      renderColorPickers();
+      renderAll();
+    });
+
+    function loadState() {
+      const savedLabels = localStorage.getItem(STORAGE_KEYS.LABELS);
+      if (savedLabels) {
+        try { labels = JSON.parse(savedLabels); } catch (e) {}
+      }
+
+      const savedNotes = localStorage.getItem(STORAGE_KEYS.NOTES);
+      if (savedNotes) {
+        try { notes = JSON.parse(savedNotes); } catch (e) { notes = []; }
+      } else {
+        // Pre-populate sample notes on first visit
+        const now = Date.now();
+        notes = [
+          {
+            id: uid(),
+            title: 'Welcome to Keepsake ✨',
+            body: 'Your fast, offline-first alternative to Google Keep.\n\n• Toggle Dark Mode anytime\n• Pin important notes to the top\n• Export your backup as JSON from the menu\n• Ready to install as a PWA or convert to APK via PWABuilder!',
+            isChecklist: false,
+            items: [],
+            color: 'yellow',
+            pinned: true,
+            labels: ['Personal'],
+            archived: false,
+            trashed: false,
+            updatedAt: now
+          },
+          {
+            id: uid(),
+            title: 'Weekend Checklist',
+            body: '',
+            isChecklist: true,
+            items: [
+              { id: uid(), text: 'Buy coffee beans & snacks', done: false },
+              { id: uid(), text: 'Test Keepsake APK on Samsung A15', done: false },
+              { id: uid(), text: 'Clean up GitHub repos', done: true }
+            ],
+            color: 'teal',
+            pinned: true,
+            labels: ['Personal'],
+            archived: false,
+            trashed: false,
+            updatedAt: now - 3600000
+          },
+          {
+            id: uid(),
+            title: 'App Feature Ideas',
+            body: 'Voice-to-text quick capture, home screen widget, and end-to-end encrypted cloud sync with Supabase.',
+            isChecklist: false,
+            items: [],
+            color: 'purple',
+            pinned: false,
+            labels: ['Ideas', 'Work'],
+            archived: false,
+            trashed: false,
+            updatedAt: now - 7200000
+          },
+          {
+            id: uid(),
+            title: 'Quick Reminder',
+            body: 'Deploy this single HTML file to Vercel or Netlify, then paste the URL into pwabuilder.com to generate your signed Android APK in minutes.',
+            isChecklist: false,
+            items: [],
+            color: 'peach',
+            pinned: false,
+            labels: ['Work'],
+            archived: false,
+            trashed: false,
+            updatedAt: now - 10800000
+          }
+        ];
+        saveNotes();
+        saveLabels();
+      }
+    }
+
+    function saveNotes() {
+      localStorage.setItem(STORAGE_KEYS.NOTES, JSON.stringify(notes));
+    }
+
+    function saveLabels() {
+      localStorage.setItem(STORAGE_KEYS.LABELS, JSON.stringify(labels));
+    }
+
+    function uid() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    }
+
+    function getColorObj(colorId) {
+      return NOTE_COLORS.find(c => c.id === colorId) || NOTE_COLORS[0];
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str || '';
+      return div.innerHTML;
+    }
+
+    // =========================================================
+    // THEME & LAYOUT
+    // =========================================================
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.contains('dark');
+      applyTheme(isDark ? 'light' : 'dark');
+    }
+
+    function applyTheme(mode) {
+      const html = document.documentElement;
+      const moon = document.getElementById('theme-icon-moon');
+      const sun = document.getElementById('theme-icon-sun');
+      const meta = document.getElementById('theme-color-meta');
+
+      if (mode === 'dark') {
+        html.classList.add('dark');
+        moon.classList.add('hidden');
+        sun.classList.remove('hidden');
+        meta.setAttribute('content', '#202124');
+      } else {
+        html.classList.remove('dark');
+        sun.classList.add('hidden');
+        moon.classList.remove('hidden');
+        meta.setAttribute('content', '#f59e0b');
+      }
+      localStorage.setItem(STORAGE_KEYS.THEME, mode);
+    }
+
+    function toggleLayout() {
+      applyLayout(layoutMode === 'grid' ? 'list' : 'grid');
+    }
+
+    function applyLayout(mode) {
+      layoutMode = mode;
+      localStorage.setItem(STORAGE_KEYS.LAYOUT, mode);
+
+      const pinned = document.getElementById('pinned-container');
+      const main = document.getElementById('notes-container');
+      const listIcon = document.getElementById('layout-icon-list');
+      const gridIcon = document.getElementById('layout-icon-grid');
+
+      if (mode === 'list') {
+        pinned.className = 'max-w-2xl mx-auto space-y-3';
+        main.className = 'max-w-2xl mx-auto space-y-3';
+        listIcon.classList.add('hidden');
+        gridIcon.classList.remove('hidden');
+      } else {
+        pinned.className = 'masonry-grid';
+        main.className = 'masonry-grid';
+        gridIcon.classList.add('hidden');
+        listIcon.classList.remove('hidden');
+      }
+      renderNotes();
+    }
+
+    // =========================================================
+    // SIDEBAR & NAVIGATION
+    // =========================================================
+    function toggleSidebar(open) {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function setView(view) {
+      currentView = view;
+      activeLabel = 'All';
+      toggleSidebar(false);
+      renderAll();
+    }
+
+    function setLabelFilter(label) {
+      activeLabel = label;
+      if (currentView !== 'notes') currentView = 'notes';
+      toggleSidebar(false);
+      renderAll();
+    }
+
+    function handleSearch(val) {
+      searchQuery = val.trim().toLowerCase();
+      document.getElementById('clear-search-btn').classList.toggle('hidden', !val);
+      renderNotes();
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('search-input');
+      input.value = '';
+      handleSearch('');
+      input.focus();
+    }
+
+    // =========================================================
+    // RENDERING
+    // =========================================================
+    function renderAll() {
+      updateNavHighlight();
+      renderLabelsUI();
+      renderNotes();
+    }
+
+    function updateNavHighlight() {
+      const titles = { notes: 'Keepsake', archive: 'Archive', trash: 'Trash' };
+      document.getElementById('header-title').textContent = titles[currentView];
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === currentView;
+        btn.className = active
+          ? 'nav-btn w-full flex items-center gap-4 px-4 py-3 rounded-r-full text-sm font-semibold bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-300 transition-colors'
+          : 'nav-btn w-full flex items-center gap-4 px-4 py-3 rounded-r-full text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors';
+      });
+
+      document.getElementById('count-notes').textContent = notes.filter(n => !n.archived && !n.trashed).length;
+      document.getElementById('count-archive').textContent = notes.filter(n => n.archived && !n.trashed).length;
+      document.getElementById('count-trash').textContent = notes.filter(n => n.trashed).length;
+
+      // Show/Hide composer & FAB based on view
+      document.getElementById('composer-section').classList.toggle('hidden', currentView !== 'notes');
+      document.getElementById('fab-btn').classList.toggle('hidden', currentView === 'trash');
+
+      const banner = document.getElementById('view-banner');
+      const bannerText = document.getElementById('view-banner-text');
+      const emptyBtn = document.getElementById('empty-trash-btn');
+
+      if (currentView === 'trash') {
+        banner.classList.remove('hidden');
+        bannerText.textContent = 'Notes in Trash can be restored or permanently deleted.';
+        emptyBtn.classList.toggle('hidden', notes.filter(n => n.trashed).length === 0);
+      } else if (currentView === 'archive') {
+        banner.classList.remove('hidden');
+        bannerText.textContent = 'Archived notes are kept safe here away from your main screen.';
+        emptyBtn.classList.add('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function renderLabelsUI() {
+      // Top horizontal filter chips
+      const bar = document.getElementById('labels-filter-bar');
+      const allLabels = ['All', ...labels];
+      bar.innerHTML = allLabels.map(lbl => {
+        const isActive = activeLabel === lbl && currentView === 'notes';
+        return `<button onclick="setLabelFilter('${escapeHtml(lbl)}')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
+          isActive
+            ? 'bg-amber-500 text-white shadow-sm'
+            : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-[#2d2e30] dark:text-slate-300 dark:hover:bg-slate-700'
+        }">${escapeHtml(lbl)}</button>`;
+      }).join('');
+
+      // Sidebar label links
+      const sidebarList = document.getElementById('sidebar-labels');
+      sidebarList.innerHTML = labels.map(lbl => `
+        <button onclick="setLabelFilter('${escapeHtml(lbl)}')" class="w-full flex items-center gap-3.5 px-4 py-2.5 rounded-r-full text-sm transition-colors ${
+          activeLabel === lbl && currentView === 'notes'
+            ? 'bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-300 font-semibold'
+            : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+        }">
+          <svg class="w-4.5 h-4.5 shrink-0 opacity-75" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+          </svg>
+          <span class="truncate">${escapeHtml(lbl)}</span>
+        </button>
+      `).join('');
+    }
+
+    function getFilteredNotes() {
+      return notes
+        .filter(n => {
+          if (currentView === 'notes') return !n.archived && !n.trashed;
+          if (currentView === 'archive') return n.archived && !n.trashed;
+          if (currentView === 'trash') return n.trashed;
+          return true;
+        })
+        .filter(n => {
+          if (currentView === 'notes' && activeLabel !== 'All') {
+            return (n.labels || []).includes(activeLabel);
+          }
+          return true;
+        })
+        .filter(n => {
+          if (!searchQuery) return true;
+          const haystack = [
+            n.title,
+            n.body,
+            ...(n.labels || []),
+            ...(n.items || []).map(i => i.text)
+          ].join(' ').toLowerCase();
+          return haystack.includes(searchQuery);
+        })
+        .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    }
+
+    function renderNotes() {
+      const filtered = getFilteredNotes();
+      const pinned = currentView === 'notes' ? filtered.filter(n => n.pinned) : [];
+      const others = currentView === 'notes' ? filtered.filter(n => !n.pinned) : filtered;
+
+      const pinnedSec = document.getElementById('pinned-section');
+      const pinnedCont = document.getElementById('pinned-container');
+      const othersHeading = document.getElementById('others-heading');
+      const othersCont = document.getElementById('notes-container');
+      const emptyState = document.getElementById('empty-state');
+
+      if (pinned.length > 0) {
+        pinnedSec.classList.remove('hidden');
+        pinnedCont.innerHTML = pinned.map(createNoteCardHTML).join('');
+      } else {
+        pinnedSec.classList.add('hidden');
+        pinnedCont.innerHTML = '';
+      }
+
+      if (pinned.length > 0 && others.length > 0) {
+        othersHeading.classList.remove('hidden');
+      } else {
+        othersHeading.classList.add('hidden');
+      }
+
+      othersCont.innerHTML = others.map(createNoteCardHTML).join('');
+
+      if (filtered.length === 0) {
+        emptyState.classList.remove('hidden');
+        emptyState.classList.add('flex');
+        const msg = searchQuery
+          ? `No matching notes for "${searchQuery}"`
+          : currentView === 'trash'
+            ? 'Trash is empty'
+            : currentView === 'archive'
+              ? 'No archived notes'
+              : 'No notes here yet';
+        document.getElementById('empty-state-text').textContent = msg;
+      } else {
+        emptyState.classList.add('hidden');
+        emptyState.classList.remove('flex');
+      }
+    }
+
+    function createNoteCardHTML(note) {
+      const col = getColorObj(note.color);
+      const marginBottom = layoutMode === 'grid' ? 'mb-3 sm:mb-4' : '';
+
+      // Body HTML (Regular vs Checklist)
+      let bodyHtml = '';
+      if (note.isChecklist && note.items && note.items.length > 0) {
+        const activeItems = note.items.filter(i => !i.done);
+        const doneItems = note.items.filter(i => i.done);
+        const ordered = [...activeItems, ...doneItems];
+        const preview = ordered.slice(0, 8);
+
+        bodyHtml = `<div class="space-y-1.5 mt-1">` + preview.map(item => `
+          <div class="flex items-start gap-2.5 text-sm" onclick="event.stopPropagation();toggleCardCheck('${note.id}','${item.id}')">
+            <input type="checkbox" ${item.done ? 'checked' : ''} class="mt-0.5 w-4 h-4 rounded accent-amber-500 cursor-pointer shrink-0" />
+            <span class="${item.done ? 'line-through opacity-55' : ''} leading-snug break-words flex-1">${escapeHtml(item.text)}</span>
+          </div>
+        `).join('') + (ordered.length > 8 ? `<p class="text-xs opacity-60 pt-1">+${ordered.length - 8} more items</p>` : '') + `</div>`;
+      } else if (note.body) {
+        bodyHtml = `<p class="text-sm leading-relaxed whitespace-pre-wrap break-words opacity-90">${escapeHtml(note.body)}</p>`;
+      }
+
+      // Labels Chips
+      const labelsHtml = (note.labels && note.labels.length > 0)
+        ? `<div class="flex flex-wrap gap-1.5 mt-3">` + note.labels.map(lbl => `
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-black/5 dark:bg-white/10 text-slate-700 dark:text-slate-200">${escapeHtml(lbl)}</span>
+          `).join('') + `</div>`
+        : '';
+
+      // Quick Action Bar
+      let actionsHtml = '';
+      if (currentView === 'trash') {
+        actionsHtml = `
+          <button onclick="event.stopPropagation();restoreNote('${note.id}')" title="Restore" class="p-1.5 rounded-full hover:bg-black/10 dark:hover:bg-white/10 transition-colors">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
+            </svg>
+          </button>
+          <button onclick="event.stopPropagation();deleteForever('${note.id}')" title="Delete forever" class="p-1.5 rounded-full hover:bg-red-500/15 text-red-500 transition-colors">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+          </button>
+        `;
+      } else {
+        actionsHtml = `
+          <button onclick="event.stopPropagation();togglePin('${note.id}')" title="${note.pinned ? 'Unpin' : 'Pin'}" class="p-1.5 rounded-full hover:bg-black/10 dark:hover:bg-white/10 transition-colors ${note.pinned ? 'text-amber-600 dark:text-amber-400' : 'opacity-65 hover:opacity-100'}">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="${note.pinned ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+            </svg>
+          </button>
+          <button onclick="event.stopPropagation();toggleArchive('${note.id}')" title="${note.archived ? 'Unarchive' : 'Archive'}" class="p-1.5 rounded-full hover:bg-black/10 dark:hover:bg-white/10 opacity-65 hover:opacity-100 transition-colors">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+            </svg>
+          </button>
+          <button onclick="event.stopPropagation();moveToTrash('${note.id}')" title="Move to trash" class="p-1.5 rounded-full hover:bg-red-500/15 text-red-500 opacity-65 hover:opacity-100 transition-colors">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+          </button>
+        `;
+      }
+
+      return `
+        <article
+          onclick="openEditModal('${note.id}')"
+          class="note-card ${marginBottom} rounded-2xl border ${col.light} ${col.dark} ${col.border} p-4 shadow-note hover:shadow-note-hover cursor-pointer transition-all duration-150 group"
+        >
+          ${note.title ? `<h3 class="text-[15px] font-semibold leading-snug mb-1.5 break-words pr-1">${escapeHtml(note.title)}</h3>` : ''}
+          ${bodyHtml}
+          ${labelsHtml}
+          <div class="flex items-center justify-end gap-0.5 mt-3 pt-1">
+            ${actionsHtml}
+          </div>
+        </article>
+      `;
+    }
+
+    // =========================================================
+    // COLOR PICKERS
+    // =========================================================
+    function renderColorPickers() {
+      const compCont = document.getElementById('composer-colors');
+      const editCont = document.getElementById('edit-colors');
+
+      compCont.innerHTML = NOTE_COLORS.map(c => `
+        <button
+          onclick="setComposerColor('${c.id}')"
+          title="${c.name}"
+          style="background-color: ${c.dot};"
+          class="w-5 h-5 rounded-full border border-black/20 hover:scale-110 transition-transform ${composerState.color === c.id ? 'ring-2 ring-amber-500 ring-offset-1 dark:ring-offset-[#2d2e30]' : ''}"
+        ></button>
+      `).join('');
+
+      editCont.innerHTML = NOTE_COLORS.map(c => `
+        <button
+          onclick="setEditColor('${c.id}')"
+          title="${c.name}"
+          style="background-color: ${c.dot};"
+          class="w-5 h-5 rounded-full border border-black/20 hover:scale-110 transition-transform ${editState.color === c.id ? 'ring-2 ring-amber-500 ring-offset-1 dark:ring-offset-[#2d2e30]' : ''}"
+        ></button>
+      `).join('');
+    }
+
+    // =========================================================
+    // COMPOSER LOGIC
+    // =========================================================
+    function expandComposer(asChecklist = false) {
+      composerState = {
+        isChecklist: asChecklist,
+        color: 'default',
+        pinned: false,
+        labels: activeLabel !== 'All' ? [activeLabel] : [],
+        items: []
+      };
+
+      document.getElementById('composer-collapsed').classList.add('hidden');
+      document.getElementById('composer-expanded').classList.remove('hidden');
+      document.getElementById('composer-expanded').classList.add('flex');
+
+      syncComposerUI();
+      if (asChecklist) {
+        document.getElementById('composer-new-item').focus();
+      } else {
+        document.getElementById('composer-body').focus();
+      }
+    }
+
+    function resetComposer() {
+      document.getElementById('composer-title').value = '';
+      document.getElementById('composer-body').value = '';
+      document.getElementById('composer-new-item').value = '';
+      document.getElementById('composer-label-menu').classList.add('hidden');
+
+      composerState = { isChecklist: false, color: 'default', pinned: false, labels: [], items: [] };
+      const card = document.getElementById('composer-card');
+      card.className = 'rounded-2xl border border-slate-200 dark:border-slate-700/80 shadow-note hover:shadow-note-hover transition-all duration-200 overflow-hidden bg-white dark:bg-[#2d2e30]';
+
+      document.getElementById('composer-expanded').classList.add('hidden');
+      document.getElementById('composer-expanded').classList.remove('flex');
+      document.getElementById('composer-collapsed').classList.remove('hidden');
+    }
+
+    function syncComposerUI() {
+      const col = getColorObj(composerState.color);
+      document.getElementById('composer-card').className =
+        `rounded-2xl border shadow-note-hover transition-all duration-200 overflow-hidden ${col.light} ${col.dark} ${col.border}`;
+
+      const pinBtn = document.getElementById('composer-pin-btn');
+      pinBtn.innerHTML = `<svg class="w-5 h-5 ${composerState.pinned ? 'text-amber-600 dark:text-amber-400' : ''}" viewBox="0 0 24 24" fill="${composerState.pinned ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" /></svg>`;
+
+      document.getElementById('composer-body').classList.toggle('hidden', composerState.isChecklist);
+      document.getElementById('composer-checklist').classList.toggle('hidden', !composerState.isChecklist);
+
+      // Render composer checklist items
+      const listEl = document.getElementById('composer-checklist-items');
+      listEl.innerHTML = composerState.items.map(item => `
+        <div class="flex items-center gap-2">
+          <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleComposerItem('${item.id}')" class="w-4 h-4 rounded accent-amber-500" />
+          <span class="flex-1 text-sm ${item.done ? 'line-through opacity-55' : ''}">${escapeHtml(item.text)}</span>
+          <button onclick="removeComposerItem('${item.id}')" class="p-1 opacity-50 hover:opacity-100">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      `).join('');
+
+      // Chips
+      document.getElementById('composer-labels-chips').innerHTML = composerState.labels.map(lbl => `
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-black/5 dark:bg-white/10">
+          ${escapeHtml(lbl)}
+          <button onclick="toggleComposerLabel('${escapeHtml(lbl)}')" class="opacity-60 hover:opacity-100">&times;</button>
+        </span>
+      `).join('');
+
+      renderColorPickers();
+    }
+
+    function setComposerColor(id) {
+      composerState.color = id;
+      syncComposerUI();
+    }
+
+    function toggleComposerPin() {
+      composerState.pinned = !composerState.pinned;
+      syncComposerUI();
+    }
+
+    function toggleComposerChecklistMode() {
+      if (!composerState.isChecklist) {
+        const text = document.getElementById('composer-body').value.trim();
+        if (text) {
+          composerState.items = text.split('\n').filter(Boolean).map(t => ({ id: uid(), text: t.trim(), done: false }));
+          document.getElementById('composer-body').value = '';
+        }
+        composerState.isChecklist = true;
+      } else {
+        const text = composerState.items.map(i => i.text).join('\n');
+        document.getElementById('composer-body').value = text;
+        composerState.items = [];
+        composerState.isChecklist = false;
+      }
+      syncComposerUI();
+    }
+
+    function addComposerChecklistItem() {
+      const inp = document.getElementById('composer-new-item');
+      const val = inp.value.trim();
+      if (!val) return;
+      composerState.items.push({ id: uid(), text: val, done: false });
+      inp.value = '';
+      syncComposerUI();
+      inp.focus();
+    }
+
+    function toggleComposerItem(id) {
+      const item = composerState.items.find(i => i.id === id);
+      if (item) item.done = !item.done;
+      syncComposerUI();
+    }
+
+    function removeComposerItem(id) {
+      composerState.items = composerState.items.filter(i => i.id !== id);
+      syncComposerUI();
+    }
+
+    function toggleComposerLabelMenu() {
+      const menu = document.getElementById('composer-label-menu');
+      menu.classList.toggle('hidden');
+      menu.innerHTML = labels.map(lbl => `
+        <label class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-xs cursor-pointer">
+          <input type="checkbox" ${composerState.labels.includes(lbl) ? 'checked' : ''} onchange="toggleComposerLabel('${escapeHtml(lbl)}')" class="accent-amber-500" />
+          <span class="truncate">${escapeHtml(lbl)}</span>
+        </label>
+      `).join('');
+    }
+
+    function toggleComposerLabel(lbl) {
+      if (composerState.labels.includes(lbl)) {
+        composerState.labels = composerState.labels.filter(l => l !== lbl);
+      } else {
+        composerState.labels.push(lbl);
+      }
+      syncComposerUI();
+    }
+
+    function saveComposerNote() {
+      const title = document.getElementById('composer-title').value.trim();
+      const body = document.getElementById('composer-body').value.trim();
+      const pendingItem = document.getElementById('composer-new-item').value.trim();
+
+      if (composerState.isChecklist && pendingItem) {
+        composerState.items.push({ id: uid(), text: pendingItem, done: false });
+      }
+
+      if (!title && !body && composerState.items.length === 0) {
+        resetComposer();
+        return;
+      }
+
+      const newNote = {
+        id: uid(),
+        title,
+        body: composerState.isChecklist ? '' : body,
+        isChecklist: composerState.isChecklist,
+        items: composerState.isChecklist ? composerState.items : [],
+        color: composerState.color,
+        pinned: composerState.pinned,
+        labels: [...composerState.labels],
+        archived: false,
+        trashed: false,
+        updatedAt: Date.now()
+      };
+
+      notes.unshift(newNote);
+      saveNotes();
+      resetComposer();
+      renderAll();
+      showToast('Note saved');
+    }
+
+    // =========================================================
+    // CARD QUICK ACTIONS
+    // =========================================================
+    function toggleCardCheck(noteId, itemId) {
+      const note = notes.find(n => n.id === noteId);
+      if (!note) return;
+      const item = note.items.find(i => i.id === itemId);
+      if (item) {
+        item.done = !item.done;
+        note.updatedAt = Date.now();
+        saveNotes();
+        renderNotes();
+      }
+    }
+
+    function togglePin(id) {
+      const note = notes.find(n => n.id === id);
+      if (!note) return;
+      note.pinned = !note.pinned;
+      note.updatedAt = Date.now();
+      saveNotes();
+      renderAll();
+      showToast(note.pinned ? 'Note pinned' : 'Note unpinned');
+    }
+
+    function toggleArchive(id) {
+      const note = notes.find(n => n.id === id);
+      if (!note) return;
+      note.archived = !note.archived;
+      if (note.archived) note.pinned = false;
+      note.updatedAt = Date.now();
+      saveNotes();
+      renderAll();
+      showToast(note.archived ? 'Note archived' : 'Note unarchived');
+    }
+
+    function moveToTrash(id) {
+      const note = notes.find(n => n.id === id);
+      if (!note) return;
+      note.trashed = true;
+      note.pinned = false;
+      note.updatedAt = Date.now();
+      saveNotes();
+      renderAll();
+      showToast('Moved to Trash');
+    }
+
+    function restoreNote(id) {
+      const note = notes.find(n => n.id === id);
+      if (!note) return;
+      note.trashed = false;
+      note.updatedAt = Date.now();
+      saveNotes();
+      renderAll();
+      showToast('Note restored');
+    }
+
+    function deleteForever(id) {
+      notes = notes.filter(n => n.id !== id);
+      saveNotes();
+      renderAll();
+      showToast('Note deleted permanently');
+    }
+
+    function emptyTrash() {
+      const count = notes.filter(n => n.trashed).length;
+      if (count === 0) return;
+      notes = notes.filter(n => !n.trashed);
+      saveNotes();
+      renderAll();
+      showToast('Trash emptied');
+    }
+
+    // =========================================================
+    // EDIT / NEW NOTE MODAL
+    // =========================================================
+    function openNewNoteModal() {
+      editState = {
+        id: null,
+        isNew: true,
+        isChecklist: false,
+        color: 'default',
+        pinned: false,
+        labels: activeLabel !== 'All' ? [activeLabel] : [],
+        items: [],
+        archived: false,
+        trashed: false
+      };
+      document.getElementById('edit-title').value = '';
+      document.getElementById('edit-body').value = '';
+      document.getElementById('edit-new-item').value = '';
+      document.getElementById('edit-timestamp').textContent = 'New note';
+      document.getElementById('edit-archive-btn').classList.add('hidden');
+      document.getElementById('edit-trash-btn').classList.add('hidden');
+      openModalUI();
+    }
+
+    function openEditModal(id) {
+      const note = notes.find(n => n.id === id);
+      if (!note) return;
+
+      editState = {
+        id: note.id,
+        isNew: false,
+        isChecklist: note.isChecklist,
+        color: note.color || 'default',
+        pinned: !!note.pinned,
+        labels: [...(note.labels || [])],
+        items: (note.items || []).map(i => ({ ...i })),
+        archived: !!note.archived,
+        trashed: !!note.trashed
+      };
+
+      document.getElementById('edit-title').value = note.title || '';
+      document.getElementById('edit-body').value = note.body || '';
+      document.getElementById('edit-new-item').value = '';
+      document.getElementById('edit-timestamp').textContent = 'Edited ' + new Date(note.updatedAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+      document.getElementById('edit-archive-btn').classList.remove('hidden');
+      document.getElementById('edit-trash-btn').classList.remove('hidden');
+      openModalUI();
+    }
+
+    function openModalUI() {
+      const modal = document.getElementById('edit-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('edit-label-menu').classList.add('hidden');
+      syncEditUI();
+    }
+
+    function syncEditUI() {
+      const col = getColorObj(editState.color);
+      document.getElementById('edit-modal-card').className =
+        `w-full max-w-lg max-h-[90vh] rounded-2xl border shadow-2xl flex flex-col overflow-hidden ${col.light} ${col.dark} ${col.border}`;
+
+      const pinBtn = document.getElementById('edit-pin-btn');
+      pinBtn.innerHTML = `<svg class="w-5 h-5 ${editState.pinned ? 'text-amber-600 dark:text-amber-400' : ''}" viewBox="0 0 24 24" fill="${editState.pinned ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" /></svg>`;
+
+      document.getElementById('edit-body').classList.toggle('hidden', editState.isChecklist);
+      document.getElementById('edit-checklist').classList.toggle('hidden', !editState.isChecklist);
+
+      const activeItems = editState.items.filter(i => !i.done);
+      const doneItems = editState.items.filter(i => i.done);
+
+      document.getElementById('edit-checklist-active').innerHTML = activeItems.map(item => renderEditItemRow(item)).join('');
+      const doneWrap = document.getElementById('edit-checklist-done-wrap');
+      doneWrap.classList.toggle('hidden', doneItems.length === 0);
+      document.getElementById('edit-checklist-done').innerHTML = doneItems.map(item => renderEditItemRow(item)).join('');
+
+      document.getElementById('edit-labels-chips').innerHTML = editState.labels.map(lbl => `
+        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-medium bg-black/5 dark:bg-white/10">
+          ${escapeHtml(lbl)}
+          <button onclick="toggleEditLabel('${escapeHtml(lbl)}')" class="opacity-60 hover:opacity-100">&times;</button>
+        </span>
+      `).join('');
+
+      renderColorPickers();
+    }
+
+    function renderEditItemRow(item) {
+      return `
+        <div class="flex items-center gap-2">
+          <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleEditItem('${item.id}')" class="w-4 h-4 rounded accent-amber-500 cursor-pointer shrink-0" />
+          <input type="text" value="${escapeHtml(item.text)}" oninput="updateEditItemText('${item.id}', this.value)" class="flex-1 bg-transparent outline-none text-sm ${item.done ? 'line-through opacity-55' : ''}" />
+          <button onclick="removeEditItem('${item.id}')" class="p-1 opacity-50 hover:opacity-100">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      `;
+    }
+
+    function setEditColor(id) { editState.color = id; syncEditUI(); }
+    function toggleEditPin() { editState.pinned = !editState.pinned; syncEditUI(); }
+
+    function toggleEditChecklistMode() {
+      if (!editState.isChecklist) {
+        const text = document.getElementById('edit-body').value.trim();
+        editState.items = text ? text.split('\n').filter(Boolean).map(t => ({ id: uid(), text: t.trim(), done: false })) : [];
+        document.getElementById('edit-body').value = '';
+        editState.isChecklist = true;
+      } else {
+        document.getElementById('edit-body').value = editState.items.map(i => i.text).join('\n');
+        editState.items = [];
+        editState.isChecklist = false;
+      }
+      syncEditUI();
+    }
+
+    function addEditChecklistItem() {
+      const inp = document.getElementById('edit-new-item');
+      const val = inp.value.trim();
+      if (!val) return;
+      editState.items.push({ id: uid(), text: val, done: false });
+      inp.value = '';
+      syncEditUI();
+      inp.focus();
+    }
+
+    function toggleEditItem(id) {
+      const item = editState.items.find(i => i.id === id);
+      if (item) item.done = !item.done;
+      syncEditUI();
+    }
+
+    function updateEditItemText(id, val) {
+      const item = editState.items.find(i => i.id === id);
+      if (item) item.text = val;
+    }
+
+    function removeEditItem(id) {
+      editState.items = editState.items.filter(i => i.id !== id);
+      syncEditUI();
+    }
+
+    function toggleEditLabelMenu() {
+      const menu = document.getElementById('edit-label-menu');
+      menu.classList.toggle('hidden');
+      menu.innerHTML = labels.map(lbl => `
+        <label class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-xs cursor-pointer">
+          <input type="checkbox" ${editState.labels.includes(lbl) ? 'checked' : ''} onchange="toggleEditLabel('${escapeHtml(lbl)}')" class="accent-amber-500" />
+          <span class="truncate">${escapeHtml(lbl)}</span>
+        </label>
+      `).join('');
+    }
+
+    function toggleEditLabel(lbl) {
+      if (editState.labels.includes(lbl)) {
+        editState.labels = editState.labels.filter(l => l !== lbl);
+      } else {
+        editState.labels.push(lbl);
+      }
+      syncEditUI();
+    }
+
+    function saveAndCloseEditModal() {
+      const title = document.getElementById('edit-title').value.trim();
+      const body = document.getElementById('edit-body').value.trim();
+      const pending = document.getElementById('edit-new-item').value.trim();
+      if (editState.isChecklist && pending) {
+        editState.items.push({ id: uid(), text: pending, done: false });
+      }
+
+      if (editState.isNew) {
+        if (title || body || editState.items.length > 0) {
+          notes.unshift({
+            id: uid(),
+            title,
+            body: editState.isChecklist ? '' : body,
+            isChecklist: editState.isChecklist,
+            items: editState.isChecklist ? editState.items : [],
+            color: editState.color,
+            pinned: editState.pinned,
+            labels: [...editState.labels],
+            archived: false,
+            trashed: false,
+            updatedAt: Date.now()
+          });
+          saveNotes();
+          showToast('Note created');
+        }
+      } else {
+        const note = notes.find(n => n.id === editState.id);
+        if (note) {
+          note.title = title;
+          note.body = editState.isChecklist ? '' : body;
+          note.isChecklist = editState.isChecklist;
+          note.items = editState.isChecklist ? editState.items : [];
+          note.color = editState.color;
+          note.pinned = editState.pinned;
+          note.labels = [...editState.labels];
+          note.updatedAt = Date.now();
+          saveNotes();
+        }
+      }
+
+      document.getElementById('edit-modal').classList.add('hidden');
+      document.getElementById('edit-modal').classList.remove('flex');
+      renderAll();
+    }
+
+    function archiveFromEdit() {
+      if (!editState.id) return;
+      toggleArchive(editState.id);
+      document.getElementById('edit-modal').classList.add('hidden');
+      document.getElementById('edit-modal').classList.remove('flex');
+    }
+
+    function trashFromEdit() {
+      if (!editState.id) return;
+      moveToTrash(editState.id);
+      document.getElementById('edit-modal').classList.add('hidden');
+      document.getElementById('edit-modal').classList.remove('flex');
+    }
+
+    // Close modal when clicking backdrop
+    document.getElementById('edit-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'edit-modal') saveAndCloseEditModal();
+    });
+
+    // =========================================================
+    // LABEL MANAGER
+    // =========================================================
+    function openLabelManager() {
+      toggleSidebar(false);
+      document.getElementById('label-modal').classList.remove('hidden');
+      document.getElementById('label-modal').classList.add('flex');
+      renderLabelManagerList();
+    }
+
+    function closeLabelManager() {
+      document.getElementById('label-modal').classList.add('hidden');
+      document.getElementById('label-modal').classList.remove('flex');
+      renderAll();
+    }
+
+    function renderLabelManagerList() {
+      const list = document.getElementById('label-manager-list');
+      list.innerHTML = labels.map(lbl => `
+        <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/70">
+          <span class="text-sm font-medium truncate">${escapeHtml(lbl)}</span>
+          <button onclick="deleteLabel('${escapeHtml(lbl)}')" class="p-1 text-red-500 hover:bg-red-500/10 rounded-lg">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function createNewLabel() {
+      const inp = document.getElementById('new-label-input');
+      const val = inp.value.trim();
+      if (!val || labels.includes(val)) return;
+      labels.push(val);
+      saveLabels();
+      inp.value = '';
+      renderLabelManagerList();
+      renderLabelsUI();
+      showToast(`Label "${val}" added`);
+    }
+
+    function deleteLabel(lbl) {
+      labels = labels.filter(l => l !== lbl);
+      notes.forEach(n => {
+        if (n.labels) n.labels = n.labels.filter(l => l !== lbl);
+      });
+      if (activeLabel === lbl) activeLabel = 'All';
+      saveLabels();
+      saveNotes();
+      renderLabelManagerList();
+      renderLabelsUI();
+    }
+
+    // =========================================================
+    // EXPORT / IMPORT BACKUP (JSON)
+    // =========================================================
+    function exportData() {
+      const payload = {
+        app: 'Keepsake',
+        exportedAt: new Date().toISOString(),
+        labels,
+        notes
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `keepsake-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup exported!');
+    }
+
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (Array.isArray(data.notes)) {
+            notes = data.notes;
+            if (Array.isArray(data.labels)) labels = data.labels;
+            saveNotes();
+            saveLabels();
+            toggleSidebar(false);
+            renderAll();
+            showToast('Backup imported successfully!');
+          } else {
+            showToast('Invalid backup file');
+          }
+        } catch (err) {
+          showToast('Could not read JSON file');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // =========================================================
+    // TOAST HELPER
+    // =========================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2400);
+    }
+  </script>
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+  }
+</script>
+
+</body>
+</html>
