@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.vercel.keepsake_three_pied.twa",
+        "sha256_cert_fingerprints": ["53:D6:9D:39:42:C5:98:E3:14:44:04:60:C3:65:EE:32:40:FF:21:14:BD:54:D8:D6:F1:FC:91:72:D5:A4:30:E5"]
+      }
+    }]
