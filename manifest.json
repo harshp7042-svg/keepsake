@@ -1,4 +1,5 @@
 {
+  "id": "/",
   "name": "Keepsake",
   "short_name": "Keepsake",
   "description": "Fast, offline-first alternative to Google Keep.",
@@ -8,7 +9,7 @@
   "theme_color": "#f59e0b",
   "icons": [
     {
-      "src": "https://cdn-icons-png.flaticon.com/512/2921/2921222.png",
+      "src": "/icon.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
