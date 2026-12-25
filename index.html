@@ -617,20 +617,33 @@
     // =========================================================
     window.addEventListener('DOMContentLoaded', () => {
       loadState();
+      handleShareTarget();
       applyTheme(localStorage.getItem(STORAGE_KEYS.THEME) || 'light');
       applyLayout(localStorage.getItem(STORAGE_KEYS.LAYOUT) || 'grid');
       renderColorPickers();
-      handleShareTarget();
       renderAll();
     });
 
+    window.addEventListener('pageshow', () => {
+      if (window.location.search) {
+        handleShareTarget();
+        renderAll();
+      }
+    });
+
     function handleShareTarget() {
+      if (!window.location.search) return;
+
       const params = new URLSearchParams(window.location.search);
       const sharedTitle = (params.get('title') || '').trim();
       const sharedText = (params.get('text') || '').trim();
       const sharedUrl = (params.get('url') || '').trim();
 
-      if (!sharedTitle && !sharedText && !sharedUrl) return;
+      if (!sharedTitle && !sharedText && !sharedUrl) {
+        console.warn('Share target triggered with unexpected params:', window.location.href);
+        alert('Share params received: ' + window.location.href);
+        return;
+      }
 
       const bodyParts = [];
       if (sharedText) bodyParts.push(sharedText);
@@ -672,8 +685,8 @@
         notes = [
           {
             id: uid(),
-            title: 'Welcome to Keepsake ✨',
-            body: 'Your fast, offline-first alternative to Google Keep.\n\n• Toggle Dark Mode anytime\n• Pin important notes to the top\n• Export your backup as JSON from the menu\n• Ready to install as a PWA or convert to APK via PWABuilder!',
+            title: 'Welcome to Keepsake âœ¨',
+            body: 'Your fast, offline-first alternative to Google Keep.\n\nâ€¢ Toggle Dark Mode anytime\nâ€¢ Pin important notes to the top\nâ€¢ Export your backup as JSON from the menu\nâ€¢ Ready to install as a PWA or convert to APK via PWABuilder!',
             isChecklist: false,
             items: [],
             color: 'yellow',
