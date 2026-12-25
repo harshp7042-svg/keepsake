@@ -1,4 +1,4 @@
-const CACHE_NAME = 'keepsake-v2';
+const CACHE_NAME = 'keepsake-v3';
 const ASSETS = ['/', '/index.html', '/manifest.json'];
 
 self.addEventListener('install', (event) => {
@@ -25,6 +25,9 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+
+  const url = new URL(event.request.url);
+  if (url.search) return;
 
   event.respondWith(
     fetch(event.request)
