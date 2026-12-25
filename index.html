@@ -1,23 +1,22 @@
 <!DOCTYPE html>
 <html lang="en" class="light">
-<style>
-  svg {
-    max-width: 100%;
-    height: auto;
-  }
-  header svg,
-  .search-bar svg,
-  input ~ svg,
-  button svg {
-    width: 18px !important;
-    height: 18px !important;
-    min-width: 18px !important;
-    flex-shrink: 0 !important;
-  }
-</style>
-<link rel="manifest" href="manifest.json">
 
 <head>
+  <style>
+    svg {
+      max-width: 100%;
+      height: auto;
+    }
+    header svg,
+    .search-bar svg,
+    input ~ svg,
+    button svg {
+      width: 18px !important;
+      height: 18px !important;
+      min-width: 18px !important;
+      flex-shrink: 0 !important;
+    }
+  </style>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Keepsake</title>
@@ -30,29 +29,7 @@
   <meta name="apple-mobile-web-app-title" content="Keepsake" />
   <meta name="description" content="Keepsake - A fast, offline-first notes and checklists app inspired by Google Keep." />
 
-  <!-- Embedded Data-URL Manifest for Instant PWA / PWABuilder Readiness -->
-  <link rel="manifest" href='data:application/manifest+json,{
-    "name": "Keepsake Notes",
-    "short_name": "Keepsake",
-    "description": "Fast, sleek, offline-first notes and checklists",
-    "start_url": ".",
-    "display": "standalone",
-    "background_color": "#ffffff",
-    "theme_color": "#f59e0b",
-    "orientation": "portrait-primary",
-    "icons": [
-      {
-        "src": "data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 192 192%27%3E%3Crect width=%27192%27 height=%27192%27 rx=%2742%27 fill=%27%23f59e0b%27/%3E%3Cpath d=%27M62 48h68a14 14 0 0 1 14 14v56l-28 28H62a14 14 0 0 1-14-14V62a14 14 0 0 1 14-14z%27 fill=%27white%27/%3E%3Cpath d=%27M116 146v-20a8 8 0 0 1 8-8h20z%27 fill=%27%23fde68a%27/%3E%3Crect x=%2766%27 y=%2772%27 width=%2760%27 height=%278%27 rx=%274%27 fill=%27%23f59e0b%27/%3E%3Crect x=%2766%27 y=%2792%27 width=%2744%27 height=%278%27 rx=%274%27 fill=%27%23fbbf24%27/%3E%3C/svg%3E",
-        "sizes": "192x192",
-        "type": "image/svg+xml"
-      },
-      {
-        "src": "data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 512 512%27%3E%3Crect width=%27512%27 height=%27512%27 rx=%27112%27 fill=%27%23f59e0b%27/%3E%3Cpath d=%27M165 128h182a37 37 0 0 1 37 37v149l-75 75H165a37 37 0 0 1-37-37V165a37 37 0 0 1 37-37z%27 fill=%27white%27/%3E%3Cpath d=%27M309 389v-53a21 21 0 0 1 21-21h54z%27 fill=%27%23fde68a%27/%3E%3Crect x=%27176%27 y=%27192%27 width=%27160%27 height=%2722%27 rx=%2711%27 fill=%27%23f59e0b%27/%3E%3Crect x=%27176%27 y=%27245%27 width=%27118%27 height=%2722%27 rx=%2711%27 fill=%27%23fbbf24%27/%3E%3C/svg%3E",
-        "sizes": "512x512",
-        "type": "image/svg+xml"
-      }
-    ]
-  }' />
+  <link rel="manifest" href="/manifest.json" />
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -643,8 +620,42 @@
       applyTheme(localStorage.getItem(STORAGE_KEYS.THEME) || 'light');
       applyLayout(localStorage.getItem(STORAGE_KEYS.LAYOUT) || 'grid');
       renderColorPickers();
+      handleShareTarget();
       renderAll();
     });
+
+    function handleShareTarget() {
+      const params = new URLSearchParams(window.location.search);
+      const sharedTitle = (params.get('title') || '').trim();
+      const sharedText = (params.get('text') || '').trim();
+      const sharedUrl = (params.get('url') || '').trim();
+
+      if (!sharedTitle && !sharedText && !sharedUrl) return;
+
+      const bodyParts = [];
+      if (sharedText) bodyParts.push(sharedText);
+      if (sharedUrl && !sharedText.includes(sharedUrl)) {
+        bodyParts.push(sharedUrl);
+      }
+
+      notes.unshift({
+        id: uid(),
+        title: sharedTitle || (sharedUrl ? 'Shared Link' : 'Shared Note'),
+        body: bodyParts.join('\n\n'),
+        isChecklist: false,
+        items: [],
+        color: 'default',
+        pinned: false,
+        labels: [],
+        archived: false,
+        trashed: false,
+        updatedAt: Date.now()
+      });
+
+      saveNotes();
+      window.history.replaceState({}, document.title, window.location.pathname);
+      showToast('Shared note saved!');
+    }
 
     function loadState() {
       const savedLabels = localStorage.getItem(STORAGE_KEYS.LABELS);
@@ -1679,7 +1690,11 @@
   </script>
 <script>
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js');
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').catch((err) => {
+        console.error('ServiceWorker registration failed:', err);
+      });
+    });
   }
 </script>
 
