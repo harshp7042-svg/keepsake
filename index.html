@@ -639,11 +639,7 @@
       const sharedText = (params.get('text') || '').trim();
       const sharedUrl = (params.get('url') || '').trim();
 
-      if (!sharedTitle && !sharedText && !sharedUrl) {
-        console.warn('Share target triggered with unexpected params:', window.location.href);
-        alert('Share params received: ' + window.location.href);
-        return;
-      }
+      if (!sharedTitle && !sharedText && !sharedUrl) return;
 
       const bodyParts = [];
       if (sharedText) bodyParts.push(sharedText);
