@@ -1,4 +1,4 @@
-const CACHE_NAME = 'keepsake-v5';
+const CACHE_NAME = 'keepsake-v8';
 const ASSETS = ['/', '/index.html', '/manifest.json'];
 
 self.addEventListener('install', (event) => {

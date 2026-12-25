@@ -805,13 +805,13 @@
       const gridIcon = document.getElementById('layout-icon-grid');
 
       if (mode === 'list') {
-        pinned.className = 'max-w-2xl mx-auto space-y-3';
-        main.className = 'max-w-2xl mx-auto space-y-3';
+        pinned.className = 'grid grid-cols-1 max-w-2xl mx-auto gap-3';
+        main.className = 'grid grid-cols-1 max-w-2xl mx-auto gap-3';
         listIcon.classList.add('hidden');
         gridIcon.classList.remove('hidden');
       } else {
-        pinned.className = 'masonry-grid';
-        main.className = 'masonry-grid';
+        pinned.className = 'grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 items-start';
+        main.className = 'grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 items-start';
         gridIcon.classList.add('hidden');
         listIcon.classList.remove('hidden');
       }
@@ -840,9 +840,28 @@
       renderAll();
     }
 
+    function normalizeTag(tag) {
+      return String(tag || '').trim().toLowerCase();
+    }
+
+    function getRawNoteTags(note) {
+      const tags = [];
+      if (Array.isArray(note.labels)) tags.push(...note.labels);
+      if (Array.isArray(note.tags)) tags.push(...note.tags);
+      if (typeof note.tag === 'string' && note.tag.trim()) tags.push(note.tag);
+      const seen = new Set();
+      return tags
+        .map(t => String(t || '').trim())
+        .filter(t => {
+          const norm = t.toLowerCase();
+          if (!norm || seen.has(norm)) return false;
+          seen.add(norm);
+          return true;
+        });
+    }
+
     function setLabelFilter(label) {
       activeLabel = label;
-      if (currentView !== 'notes') currentView = 'notes';
       toggleSidebar(false);
       renderAll();
     }
@@ -910,7 +929,7 @@
       const bar = document.getElementById('labels-filter-bar');
       const allLabels = ['All', ...labels];
       bar.innerHTML = allLabels.map(lbl => {
-        const isActive = activeLabel === lbl && currentView === 'notes';
+        const isActive = normalizeTag(activeLabel) === normalizeTag(lbl);
         return `<button onclick="setLabelFilter('${escapeHtml(lbl)}')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
           isActive
             ? 'bg-amber-500 text-white shadow-sm'
@@ -922,7 +941,7 @@
       const sidebarList = document.getElementById('sidebar-labels');
       sidebarList.innerHTML = labels.map(lbl => `
         <button onclick="setLabelFilter('${escapeHtml(lbl)}')" class="w-full flex items-center gap-3.5 px-4 py-2.5 rounded-r-full text-sm transition-colors ${
-          activeLabel === lbl && currentView === 'notes'
+          normalizeTag(activeLabel) === normalizeTag(lbl)
             ? 'bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-300 font-semibold'
             : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
         }">
@@ -943,8 +962,8 @@
           return true;
         })
         .filter(n => {
-          if (currentView === 'notes' && activeLabel !== 'All') {
-            return (n.labels || []).includes(activeLabel);
+          if (normalizeTag(activeLabel) !== 'all') {
+            return getRawNoteTags(n).some(t => normalizeTag(t) === normalizeTag(activeLabel));
           }
           return true;
         })
@@ -953,7 +972,7 @@
           const haystack = [
             n.title,
             n.body,
-            ...(n.labels || []),
+            ...getRawNoteTags(n),
             ...(n.items || []).map(i => i.text)
           ].join(' ').toLowerCase();
           return haystack.includes(searchQuery);
@@ -1007,7 +1026,8 @@
 
     function createNoteCardHTML(note) {
       const col = getColorObj(note.color);
-      const marginBottom = layoutMode === 'grid' ? 'mb-3 sm:mb-4' : '';
+      const cardPadding = layoutMode === 'grid' ? 'p-3 sm:p-4' : 'p-4';
+      const noteTags = getRawNoteTags(note);
 
       // Body HTML (Regular vs Checklist)
       let bodyHtml = '';
@@ -1028,8 +1048,8 @@
       }
 
       // Labels Chips
-      const labelsHtml = (note.labels && note.labels.length > 0)
-        ? `<div class="flex flex-wrap gap-1.5 mt-3">` + note.labels.map(lbl => `
+      const labelsHtml = (noteTags.length > 0)
+        ? `<div class="flex flex-wrap gap-1.5 mt-3">` + noteTags.map(lbl => `
             <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-black/5 dark:bg-white/10 text-slate-700 dark:text-slate-200">${escapeHtml(lbl)}</span>
           `).join('') + `</div>`
         : '';
@@ -1072,7 +1092,7 @@
       return `
         <article
           onclick="openEditModal('${note.id}')"
-          class="note-card ${marginBottom} rounded-2xl border ${col.light} ${col.dark} ${col.border} p-4 shadow-note hover:shadow-note-hover cursor-pointer transition-all duration-150 group"
+          class="note-card rounded-2xl border ${col.light} ${col.dark} ${col.border} ${cardPadding} shadow-note hover:shadow-note-hover cursor-pointer transition-all duration-150 group"
         >
           ${note.title ? `<h3 class="text-[15px] font-semibold leading-snug mb-1.5 break-words pr-1">${escapeHtml(note.title)}</h3>` : ''}
           ${bodyHtml}
@@ -1236,17 +1256,17 @@
       menu.classList.toggle('hidden');
       menu.innerHTML = labels.map(lbl => `
         <label class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-xs cursor-pointer">
-          <input type="checkbox" ${composerState.labels.includes(lbl) ? 'checked' : ''} onchange="toggleComposerLabel('${escapeHtml(lbl)}')" class="accent-amber-500" />
+          <input type="checkbox" ${composerState.labels.some(l => normalizeTag(l) === normalizeTag(lbl)) ? 'checked' : ''} onchange="toggleComposerLabel('${escapeHtml(lbl)}')" class="accent-amber-500" />
           <span class="truncate">${escapeHtml(lbl)}</span>
         </label>
       `).join('');
     }
 
     function toggleComposerLabel(lbl) {
-      if (composerState.labels.includes(lbl)) {
-        composerState.labels = composerState.labels.filter(l => l !== lbl);
+      if (composerState.labels.some(l => normalizeTag(l) === normalizeTag(lbl))) {
+        composerState.labels = composerState.labels.filter(l => normalizeTag(l) !== normalizeTag(lbl));
       } else {
-        composerState.labels.push(lbl);
+        composerState.labels.push(lbl.trim());
       }
       syncComposerUI();
     }
@@ -1393,7 +1413,7 @@
         isChecklist: note.isChecklist,
         color: note.color || 'default',
         pinned: !!note.pinned,
-        labels: [...(note.labels || [])],
+        labels: getRawNoteTags(note),
         items: (note.items || []).map(i => ({ ...i })),
         archived: !!note.archived,
         trashed: !!note.trashed
@@ -1505,17 +1525,17 @@
       menu.classList.toggle('hidden');
       menu.innerHTML = labels.map(lbl => `
         <label class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-xs cursor-pointer">
-          <input type="checkbox" ${editState.labels.includes(lbl) ? 'checked' : ''} onchange="toggleEditLabel('${escapeHtml(lbl)}')" class="accent-amber-500" />
+          <input type="checkbox" ${editState.labels.some(l => normalizeTag(l) === normalizeTag(lbl)) ? 'checked' : ''} onchange="toggleEditLabel('${escapeHtml(lbl)}')" class="accent-amber-500" />
           <span class="truncate">${escapeHtml(lbl)}</span>
         </label>
       `).join('');
     }
 
     function toggleEditLabel(lbl) {
-      if (editState.labels.includes(lbl)) {
-        editState.labels = editState.labels.filter(l => l !== lbl);
+      if (editState.labels.some(l => normalizeTag(l) === normalizeTag(lbl))) {
+        editState.labels = editState.labels.filter(l => normalizeTag(l) !== normalizeTag(lbl));
       } else {
-        editState.labels.push(lbl);
+        editState.labels.push(lbl.trim());
       }
       syncEditUI();
     }
